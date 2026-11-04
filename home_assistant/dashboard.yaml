@@ -1,0 +1,385 @@
+# Home Assistant dashboard – "Mijn Huis"
+# Plakken via: Instellingen → Dashboards → Dashboard toevoegen → "Nieuw dashboard vanaf nul"
+#   → openen → potlood (bewerken) → ⋮ → "Ruwe configuratie-editor" → alles vervangen → Opslaan.
+# Alleen standaardkaarten, geen HACS nodig. Vereist HA 2024.10 of nieuwer (sections + heading).
+# Entity-ID's zijn afgeleid van de apparaatnamen; klopt er één niet, dan toont de kaart
+# "Entiteit niet beschikbaar" → klik op de kaart in bewerkmodus en kies de juiste entiteit.
+
+title: Mijn Huis
+views:
+  # ───────────────────────────── OVERZICHT ─────────────────────────────
+  - title: Thuis
+    path: thuis
+    icon: mdi:home
+    type: sections
+    max_columns: 4
+    badges:
+      - type: entity
+        entity: binary_sensor.iphone_presence
+        name: iPhone
+        show_name: true
+      - type: entity
+        entity: sensor.hue_motion_sensor_temperature
+        name: Hal
+        show_name: true
+      - type: entity
+        entity: sensor.motion_sensor_ac4_temperature
+        name: AC4
+        show_name: true
+      - type: entity
+        entity: vacuum.bob
+        name: Bob
+        show_name: true
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Snelle acties
+            icon: mdi:lightning-bolt
+          - type: button
+            name: Alle lampen uit
+            icon: mdi:lightbulb-group-off
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target:
+                entity_id: all
+              confirmation:
+                text: Alle lampen in huis uitzetten?
+            grid_options: { columns: 6, rows: 2 }
+          - type: button
+            name: Rolluiken open
+            icon: mdi:blinds-open
+            tap_action:
+              action: perform-action
+              perform_action: cover.open_cover
+              target:
+                entity_id: [cover.big_blind, cover.small_blind, cover.blinds]
+            grid_options: { columns: 6, rows: 2 }
+          - type: button
+            name: Rolluiken dicht
+            icon: mdi:blinds
+            tap_action:
+              action: perform-action
+              perform_action: cover.close_cover
+              target:
+                entity_id: [cover.big_blind, cover.small_blind, cover.blinds]
+            grid_options: { columns: 6, rows: 2 }
+          - type: button
+            name: Bob stofzuigen
+            icon: mdi:robot-vacuum
+            tap_action:
+              action: perform-action
+              perform_action: vacuum.start
+              target:
+                entity_id: vacuum.bob
+              confirmation:
+                text: Bob laten stofzuigen?
+            grid_options: { columns: 6, rows: 2 }
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Woonkamer
+            icon: mdi:sofa
+          - type: tile
+            entity: light.living_room_lights
+            name: Plafond
+            features: [{ type: light-brightness }]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: light.tv
+            name: TV-licht
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.standing_lamp
+            name: Staande lamp
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.green_lamp
+            name: Groene lamp
+          - type: tile
+            entity: light.sofa_light
+            name: Zetel
+          - type: tile
+            entity: scene.tv_stadium
+            name: TV Stadium
+            icon: mdi:stadium
+            tap_action: { action: toggle }
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Keuken & eetkamer
+            icon: mdi:silverware-fork-knife
+          - type: tile
+            entity: light.kitchen_light
+            name: Keuken
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.dining_room_lights
+            name: Eetkamer
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.pantry_light
+            name: Berging
+          - type: tile
+            entity: scene.table_bright
+            name: Tafel fel
+            icon: mdi:brightness-7
+            tap_action: { action: toggle }
+          - type: tile
+            entity: scene.table_relax
+            name: Tafel relax
+            icon: mdi:sofa-outline
+            tap_action: { action: toggle }
+          - type: tile
+            entity: scene.table_dimmed
+            name: Tafel gedimd
+            icon: mdi:brightness-4
+            tap_action: { action: toggle }
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Slaapkamers
+            icon: mdi:bed
+          - type: tile
+            entity: light.bedroom_light
+            name: Slaapkamer
+            features: [{ type: light-brightness }]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: light.master_bedroom_ceiling
+            name: Master plafond
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.master_bedroom_ledstrip
+            name: Ledstrip
+          - type: tile
+            entity: light.hue_go_joseph
+            name: Hue Go Joseph
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.hue_go_alice
+            name: Hue Go Alice
+            features: [{ type: light-brightness }]
+          - type: tile
+            entity: light.mirror_light
+            name: Spiegel
+          - type: tile
+            entity: scene.master_bedroom_nightlight
+            name: Nachtlampje
+            icon: mdi:weather-night
+            tap_action: { action: toggle }
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Hal & badkamer
+            icon: mdi:door
+          - type: tile
+            entity: light.hallway_light
+            name: Hal
+          - type: tile
+            entity: light.bathroom_light
+            name: Badkamer
+          - type: tile
+            entity: scene.hallway_bright
+            name: Hal fel
+            icon: mdi:brightness-7
+            tap_action: { action: toggle }
+          - type: tile
+            entity: scene.hallway_dimmed
+            name: Hal gedimd
+            icon: mdi:brightness-4
+            tap_action: { action: toggle }
+          - type: tile
+            entity: binary_sensor.hue_motion_sensor_motion
+            name: Beweging hal
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Zonwering
+            icon: mdi:blinds
+          - type: tile
+            entity: cover.big_blind
+            name: Groot rolluik
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: cover.small_blind
+            name: Klein rolluik
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: cover.blinds
+            name: Rolluiken
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: cover.sunscreen
+            name: Zonnescherm
+            features: [{ type: cover-open-close }]
+            grid_options: { columns: 12 }
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Robotstofzuiger
+            icon: mdi:robot-vacuum
+          - type: tile
+            entity: vacuum.bob
+            name: Bob
+            features:
+              - type: vacuum-commands
+                commands: [start_pause, stop, return_home, locate]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: switch.bob_dock_dust_emptying
+            name: Stof legen
+          - type: tile
+            entity: switch.bob_dock_mop_washing
+            name: Mop wassen
+
+  # ───────────────────────────── MEDIA ─────────────────────────────
+  - title: Media
+    path: media
+    icon: mdi:television-play
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Woonkamer
+            icon: mdi:television
+          - type: media-control
+            entity: media_player.living_room_tv
+          - type: tile
+            entity: switch.light_sensor_living_room_tv
+            name: Lichtsensor TV
+          - type: tile
+            entity: switch.sound_sensor_living_room_tv
+            name: Geluidssensor TV
+          - type: tile
+            entity: media_player.playstation_5
+            name: PlayStation 5
+          - type: tile
+            entity: media_player.soundbar
+            name: Soundbar
+      - type: grid
+        cards:
+          - type: heading
+            heading: Muziek
+            icon: mdi:spotify
+          - type: media-control
+            entity: media_player.spotify_ilya_bondarenko
+          - type: tile
+            entity: media_player.all_speakers
+            name: Alle speakers
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: media_player.living_room_speaker
+            name: Woonkamer
+          - type: tile
+            entity: media_player.bathroom_speaker
+            name: Badkamer
+      - type: grid
+        cards:
+          - type: heading
+            heading: Displays & TV's
+            icon: mdi:monitor
+          - type: tile
+            entity: media_player.kitchen_display
+            name: Keuken display
+          - type: tile
+            entity: media_player.bedroom_display
+            name: Slaapkamer display
+          - type: tile
+            entity: media_player.master_bedroom_tv
+            name: TV master
+            grid_options: { columns: 12 }
+
+  # ───────────────────────────── SENSOREN ─────────────────────────────
+  - title: Sensoren
+    path: sensoren
+    icon: mdi:thermometer
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatuur
+            icon: mdi:thermometer
+          - type: sensor
+            entity: sensor.hue_motion_sensor_temperature
+            name: Hal
+            graph: line
+            hours_to_show: 24
+          - type: sensor
+            entity: sensor.motion_sensor_ac4_temperature
+            name: AC4
+            graph: line
+            hours_to_show: 24
+          - type: history-graph
+            title: Temperatuur laatste 48u
+            hours_to_show: 48
+            entities:
+              - entity: sensor.hue_motion_sensor_temperature
+                name: Hal
+              - entity: sensor.motion_sensor_ac4_temperature
+                name: AC4
+            grid_options: { columns: 12, rows: auto }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Beweging & aanwezigheid
+            icon: mdi:motion-sensor
+          - type: tile
+            entity: binary_sensor.hue_motion_sensor_motion
+            name: Beweging hal
+          - type: tile
+            entity: binary_sensor.motion_sensor_ac4_motion
+            name: Beweging AC4
+          - type: tile
+            entity: binary_sensor.iphone_presence
+            name: iPhone thuis
+            grid_options: { columns: 12 }
+          - type: logbook
+            title: Recente activiteit
+            hours_to_show: 12
+            target:
+              entity_id:
+                - binary_sensor.hue_motion_sensor_motion
+                - binary_sensor.motion_sensor_ac4_motion
+                - binary_sensor.iphone_presence
+            grid_options: { columns: 12, rows: auto }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Garage – Prusa MK4
+            icon: mdi:printer-3d
+          - type: tile
+            entity: sensor.prusa_mk4_nozzle_temperature
+            name: Nozzle
+          - type: tile
+            entity: sensor.prusa_mk4_heatbed_temperature
+            name: Heatbed
+      - type: grid
+        cards:
+          - type: heading
+            heading: Lijstjes
+            icon: mdi:cart
+          - type: todo-list
+            entity: todo.shopping_list
+            title: Boodschappenlijst
+            grid_options: { columns: 12, rows: auto }
