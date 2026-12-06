@@ -1,0 +1,35 @@
+# =============================================================================
+#  Google Nest Mini (2nd gen) -> Home Assistant local voice satellite
+#  Board: Onju Voice PCB, revision V2 (the earlier production board from the
+#         original justLV/onju-voice repo). Same pins as V3, but the
+#         amplifier enable is not wired to the ESP32, so there's no
+#         amplifier switch.
+#
+#  Flash THIS file. Keep `common/` and `sounds/` next to it.
+#  Pins from justLV/onju-v2 onjuino/custom_boards.h (BOARD_V2).
+# =============================================================================
+
+substitutions:
+  name: nest-mini-voice
+  friendly_name: Nest Mini Voice
+
+  pin_i2s_lrclk: GPIO13
+  pin_i2s_bclk: GPIO18
+  pin_i2s_din: GPIO17 # microphone
+  pin_i2s_dout: GPIO12 # MAX98357 amplifier
+  pin_leds: GPIO11
+  pin_mute_switch: GPIO38
+  # Set to "true" if the LEDs show muted (dim red) with the slider in the unmuted position.
+  mute_switch_inverted: "false"
+  # Touch pads T2 / T3 / T4. Swap the two volume pins if up/down feel reversed.
+  pin_touch_vol_up: GPIO2
+  pin_touch_action: GPIO3
+  pin_touch_vol_down: GPIO4
+
+  # The raw value RISES when touched on the ESP32-S3. See README "Tuning".
+  touch_threshold_vol_up: "580000"
+  touch_threshold_action: "751000"
+  touch_threshold_vol_down: "539000"
+
+packages:
+  base: !include common/base.yaml

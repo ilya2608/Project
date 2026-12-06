@@ -1,31 +1,11 @@
 # =============================================================================
-#  Google Nest Mini (2nd gen) -> Home Assistant local voice satellite
+#  Shared firmware for the Onju Voice Nest Mini replacement board.
+#  Don't flash this file directly: flash one of the board files next to the
+#  `common/` folder (nest-mini-voice-v3.yaml / nest-mini-voice-v2.yaml),
+#  which set the pin substitutions used below.
 #
-#  Hardware: the stock Nest Mini logic board is replaced by an "Onju Voice"
-#  ESP32-S3 drop-in PCB (open hardware by justLV). The Nest Mini's enclosure,
-#  speaker, touch panel, mute switch and power input are reused.
-#
-#  Firmware: native ESPHome only (no external components).
-#   - On-device wake word (microWakeWord): nothing leaves the device until
-#     the wake word is heard, then audio streams to YOUR Home Assistant only.
-#   - STT / intent / TTS are whatever your HA Assist pipeline uses
-#     (e.g. Whisper + Piper add-ons for fully local).
-#   - Full-duplex I2S: mic and speaker share one I2S bus (as on the PCB),
-#     so the satellite can keep listening while it plays announcements.
-#
-#  Validated against ESPHome 2026.11.
+#  Native ESPHome only. Validated against ESPHome 2026.11.
 # =============================================================================
-
-substitutions:
-  name: nest-mini-voice
-  friendly_name: Nest Mini Voice
-  # Touch thresholds for the top panel. On the ESP32-S3 the raw value RISES
-  # when touched. If the buttons misbehave, set `setup_mode: true` under
-  # esp32_touch, watch the log, and set each threshold roughly halfway
-  # between the untouched and touched readings.
-  touch_threshold_vol_down: "539000"
-  touch_threshold_action: "751000"
-  touch_threshold_vol_up: "580000"
 
 esphome:
   name: ${name}
@@ -88,15 +68,15 @@ improv_serial:
 # -----------------------------------------------------------------------------
 i2s_audio:
   - id: i2s_bus
-    i2s_lrclk_pin: GPIO13
-    i2s_bclk_pin: GPIO18
+    i2s_lrclk_pin: ${pin_i2s_lrclk}
+    i2s_bclk_pin: ${pin_i2s_bclk}
     full_duplex: true
 
 microphone:
   - platform: i2s_audio
     id: i2s_mic
     i2s_audio_id: i2s_bus
-    i2s_din_pin: GPIO17
+    i2s_din_pin: ${pin_i2s_din}
     adc_type: external
     pdm: false
     channel: left
@@ -107,7 +87,7 @@ speaker:
   - platform: i2s_audio
     id: i2s_speaker
     i2s_audio_id: i2s_bus
-    i2s_dout_pin: GPIO12
+    i2s_dout_pin: ${pin_i2s_dout}
     dac_type: external
     channel: left
     sample_rate: 16000
@@ -164,17 +144,7 @@ media_player:
     on_unmute:
       - script.execute: show_volume
 
-# Amplifier shutdown pin (MAX98357 SD). OFF = amplifier enabled.
 switch:
-  - platform: gpio
-    id: amp_mute
-    name: Amplifier mute
-    pin:
-      number: GPIO21
-      inverted: true
-    restore_mode: ALWAYS_OFF
-    entity_category: config
-
   - platform: template
     id: wake_sound_enabled
     name: Wake sound
@@ -295,7 +265,7 @@ binary_sensor:
   - platform: esp32_touch
     id: touch_volume_down
     name: Volume down
-    pin: GPIO4
+    pin: ${pin_touch_vol_down}
     threshold: ${touch_threshold_vol_down}
     on_press:
       - media_player.volume_down: nest_media_player
@@ -303,7 +273,7 @@ binary_sensor:
   - platform: esp32_touch
     id: touch_volume_up
     name: Volume up
-    pin: GPIO2
+    pin: ${pin_touch_vol_up}
     threshold: ${touch_threshold_vol_up}
     on_press:
       - media_player.volume_up: nest_media_player
@@ -312,7 +282,7 @@ binary_sensor:
   - platform: esp32_touch
     id: touch_action
     name: Action
-    pin: GPIO3
+    pin: ${pin_touch_action}
     threshold: ${touch_threshold_action}
     on_press:
       - if:
@@ -340,8 +310,9 @@ binary_sensor:
     id: mute_switch
     name: Microphone muted
     pin:
-      number: GPIO38
+      number: ${pin_mute_switch}
       mode: INPUT_PULLUP
+      inverted: ${mute_switch_inverted}
     on_press:
       - voice_assistant.stop:
       - micro_wake_word.stop:
@@ -360,7 +331,7 @@ light:
   - platform: esp32_rmt_led_strip
     id: leds
     name: LEDs
-    pin: GPIO11
+    pin: ${pin_leds}
     chipset: SK6812
     num_leds: 6
     rgb_order: GRB

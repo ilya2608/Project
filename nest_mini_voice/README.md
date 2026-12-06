@@ -13,7 +13,8 @@ that. The method that does work is the open-hardware **Onju Voice** board
 PCB that drops into the Nest Mini in place of the original board. You keep the
 Nest Mini's shell, speaker, touch panel, mute slider and power input.
 
-`nest-mini-voice.yaml` is the firmware for that board.
+This repo has firmware for each revision of that board. See
+[Which file to flash](#which-file-to-flash).
 
 > **Only the 2nd-gen Nest Mini works** (the one with a wall-mount notch and a
 > barrel-jack power plug). The 1st-gen *Google Home Mini* (micro-USB) has a
@@ -39,10 +40,9 @@ Nest Mini's shell, speaker, touch panel, mute slider and power input.
    assembly (<https://www.pcbway.com/project/shareproject/Onju_Voice_d33625a1.html>),
    so it arrives with all parts fitted. The Altium sources are in the repo's
    `hardware/` folder if you want to have it made somewhere else.
-   justLV now marks that repo deprecated in favour of
-   [onju-v2](https://github.com/justLV/onju-v2). This firmware uses the
-   **original Onju Voice pinout**. If you build a v2 board, check the GPIOs
-   below against its schematic first.
+   justLV's newer [onju-v2](https://github.com/justLV/onju-v2) repo
+   uses the same order link. "v2" there means new software (an OpenClaw/LLM
+   server and M5 Echo support), not a different Nest Mini board.
 2. **Open the Nest Mini.** Peel off the rubber base and remove the screws
    under it. Lift out the stack and unplug the speaker and the touch/LED
    flex. Then unscrew the Google board.
@@ -52,17 +52,35 @@ Nest Mini's shell, speaker, touch panel, mute slider and power input.
    connector that's a poor fit or a speaker lead you've reworked.
 4. Close it up and power it with the original Nest Mini power supply.
 
-### GPIO map (Onju Voice)
+## Which file to flash
 
-| Function | GPIO |
-|---|---|
-| I2S LRCLK / BCLK (shared) | 13 / 18 |
-| Mic data in | 17 |
-| Speaker data out | 12 |
-| Amp shutdown (MAX98357 SD) | 21 |
-| LEDs (6× SK6812) | 11 |
-| Touch: vol down / centre / vol up | 4 / 3 / 2 |
-| Mute slider | 38 |
+The onju-v2 firmware (`onjuino/custom_boards.h`) defines three board
+revisions. Pick the file for yours. The revision is printed on the PCB
+silkscreen.
+
+| Board revision | File | Notes |
+|---|---|---|
+| **V3** (current PCBWay board, the one onju-v2 targets) | `nest-mini-voice-v3.yaml` | Adds an "Amplifier mute" switch on GPIO21. |
+| **V2** (earlier production board, original onju-voice repo) | `nest-mini-voice-v2.yaml` | Same pins, but the amplifier enable isn't wired to the ESP32. |
+| V1 (prototype) | not supported | Different pinout and no PSRAM, which on-device wake word plus the media player need. |
+
+If you're not sure, flash **V3**. On a V2 board it still works, and the
+amplifier switch just does nothing.
+
+Both board files only set pins. Everything else lives in `common/base.yaml`,
+so any fix there applies to both.
+
+### GPIO map
+
+| Function | V3 | V2 |
+|---|---|---|
+| I2S LRCLK / BCLK (shared) | 13 / 18 | 13 / 18 |
+| Mic data in | 17 | 17 |
+| Speaker data out | 12 | 12 |
+| Amp enable (MAX98357 SD) | 21 | not wired to the ESP32 |
+| LEDs (6× SK6812) | 11 | 11 |
+| Touch: vol up / centre / vol down | 2 / 3 / 4 | 2 / 3 / 4 |
+| Mute slider | 38 | 38 |
 
 ## Flashing
 
@@ -74,11 +92,11 @@ Nest Mini's shell, speaker, touch panel, mute slider and power input.
    nest_mini_api_key: "<32-byte base64 key>"
    nest_mini_ota_password: "..."
    ```
-2. Copy `nest-mini-voice.yaml` and the `sounds/` folder into your ESPHome
-   config directory, for example the ESPHome Device Builder add-on's
-   `/config/esphome/`.
+2. Copy your board file (`nest-mini-voice-v3.yaml` or `-v2.yaml`) into your
+   ESPHome config directory, for example the ESPHome Device Builder add-on's
+   `/config/esphome/`. Copy the `common/` and `sounds/` folders next to it.
 3. Connect the board over USB for the first flash:
-   `esphome run nest-mini-voice.yaml`. You can also use **Install → Plug into
+   `esphome run nest-mini-voice-v3.yaml`. You can also use **Install → Plug into
    this computer** in the Device Builder. If the board doesn't show up, hold
    BOOT while you plug it in. After that, updates go over Wi-Fi.
 4. In Home Assistant, the device is found under **Settings → Devices &
@@ -93,9 +111,15 @@ one its own name.
 ## Tuning
 
 - **Touch is too sensitive or doesn't respond:** set `setup_mode: true` under
-  `esp32_touch`, flash, and watch the logs while you touch each pad. Set each
-  `touch_threshold_*` substitution about halfway between the idle and touched
+  `esp32_touch` in `common/base.yaml`, flash, and watch the logs while you touch each pad. Set each
+  `touch_threshold_*` substitution in your board file about halfway between the idle and touched
   readings. The raw value goes *up* when you touch on the ESP32-S3.
+- **Mute slider works backwards** (dim red LEDs while the mic should be on):
+  set `mute_switch_inverted: "true"` in your board file. justLV's own
+  onju-v2 firmware currently skips the slider check on V3 boards, so test
+  this on your unit.
+- **Volume up and down are swapped:** swap `pin_touch_vol_up` and
+  `pin_touch_vol_down` in your board file.
 - **Wake word triggers too often or not enough:** add `probability_cutoff:`
   to a model under `micro_wake_word.models`.
 - **Mic is too quiet:** raise `gain_factor` or `auto_gain` under
@@ -106,7 +130,7 @@ one its own name.
 
 ## Validation status
 
-The config passes `esphome config` on ESPHome **2026.11.2**, and the C++
+Both board files pass `esphome config` on ESPHome **2026.11.2**, and the C++
 lambdas were checked against that version's headers. I couldn't run a full
 compile in my build environment because it had no access to the PlatformIO
 registry, so the first compile happens on your machine. It hasn't been tested

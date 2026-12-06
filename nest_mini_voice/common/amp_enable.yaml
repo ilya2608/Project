@@ -1,0 +1,11 @@
+# MAX98357 shutdown/enable pin, only on board revisions that route it to the
+# ESP32 (V3). OFF = amplifier enabled.
+switch:
+  - platform: gpio
+    id: amp_mute
+    name: Amplifier mute
+    pin:
+      number: ${pin_amp_enable}
+      inverted: true
+    restore_mode: ALWAYS_OFF
+    entity_category: config
