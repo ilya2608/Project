@@ -1,0 +1,504 @@
+# =============================================================================
+#  Google Nest Mini (2nd gen) -> Home Assistant local voice satellite
+#
+#  Hardware: the stock Nest Mini logic board is replaced by an "Onju Voice"
+#  ESP32-S3 drop-in PCB (open hardware by justLV). The Nest Mini's enclosure,
+#  speaker, touch panel, mute switch and power input are reused.
+#
+#  Firmware: native ESPHome only (no external components).
+#   - On-device wake word (microWakeWord): nothing leaves the device until
+#     the wake word is heard, then audio streams to YOUR Home Assistant only.
+#   - STT / intent / TTS are whatever your HA Assist pipeline uses
+#     (e.g. Whisper + Piper add-ons for fully local).
+#   - Full-duplex I2S: mic and speaker share one I2S bus (as on the PCB),
+#     so the satellite can keep listening while it plays announcements.
+#
+#  Validated against ESPHome 2026.11.
+# =============================================================================
+
+substitutions:
+  name: nest-mini-voice
+  friendly_name: Nest Mini Voice
+  # Touch thresholds for the top panel. On the ESP32-S3 the raw value RISES
+  # when touched. If the buttons misbehave, set `setup_mode: true` under
+  # esp32_touch, watch the log, and set each threshold roughly halfway
+  # between the untouched and touched readings.
+  touch_threshold_vol_down: "539000"
+  touch_threshold_action: "751000"
+  touch_threshold_vol_up: "580000"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true # lets you flash the same file to several units
+  min_version: 2025.5.0
+  on_boot:
+    priority: 600
+    then:
+      - light.turn_on:
+          id: leds
+          red: 100%
+          green: 60%
+          blue: 0%
+          brightness: 40%
+          effect: slow_pulse
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  level: INFO
+
+api:
+  # Generate your own key: https://esphome.io/components/api#configuration-variables
+  encryption:
+    key: !secret nest_mini_api_key
+  on_client_connected:
+    - script.execute: idle_state
+  on_client_disconnected:
+    - script.execute: disconnected_state
+
+ota:
+  - platform: esphome
+    password: !secret nest_mini_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Nest Mini Voice Setup"
+
+captive_portal:
+
+improv_serial:
+
+# -----------------------------------------------------------------------------
+#  Audio hardware (shared full-duplex I2S bus)
+# -----------------------------------------------------------------------------
+i2s_audio:
+  - id: i2s_bus
+    i2s_lrclk_pin: GPIO13
+    i2s_bclk_pin: GPIO18
+    full_duplex: true
+
+microphone:
+  - platform: i2s_audio
+    id: i2s_mic
+    i2s_audio_id: i2s_bus
+    i2s_din_pin: GPIO17
+    adc_type: external
+    pdm: false
+    channel: left
+    sample_rate: 16000
+    bits_per_sample: 32bit
+
+speaker:
+  - platform: i2s_audio
+    id: i2s_speaker
+    i2s_audio_id: i2s_bus
+    i2s_dout_pin: GPIO12
+    dac_type: external
+    channel: left
+    sample_rate: 16000
+    bits_per_sample: 32bit
+    buffer_duration: 100ms
+
+  # Mixes media + announcements, then resamples everything to the bus' 16 kHz
+  - platform: mixer
+    id: mixing_speaker
+    output_speaker: i2s_speaker
+    num_channels: 1
+    source_speakers:
+      - id: announcement_mixing_input
+        timeout: never
+      - id: media_mixing_input
+        timeout: never
+
+  - platform: resampler
+    id: announcement_resampling_speaker
+    output_speaker: announcement_mixing_input
+  - platform: resampler
+    id: media_resampling_speaker
+    output_speaker: media_mixing_input
+
+media_player:
+  - platform: speaker
+    id: nest_media_player
+    name: Media Player
+    volume_initial: 0.6
+    volume_min: 0.3
+    volume_max: 1.0
+    volume_increment: 0.08
+    announcement_pipeline:
+      speaker: announcement_resampling_speaker
+      format: FLAC
+      num_channels: 1
+      sample_rate: 16000
+    media_pipeline:
+      speaker: media_resampling_speaker
+      format: FLAC
+      num_channels: 1
+      sample_rate: 16000
+    files:
+      - id: wake_sound
+        file: sounds/wake.wav
+      - id: error_sound
+        file: sounds/error.wav
+      - id: timer_sound
+        file: sounds/timer.wav
+    on_volume:
+      - script.execute: show_volume
+    on_mute:
+      - script.execute: show_volume
+    on_unmute:
+      - script.execute: show_volume
+
+# Amplifier shutdown pin (MAX98357 SD). OFF = amplifier enabled.
+switch:
+  - platform: gpio
+    id: amp_mute
+    name: Amplifier mute
+    pin:
+      number: GPIO21
+      inverted: true
+    restore_mode: ALWAYS_OFF
+    entity_category: config
+
+  - platform: template
+    id: wake_sound_enabled
+    name: Wake sound
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+# -----------------------------------------------------------------------------
+#  Wake word + voice assistant
+# -----------------------------------------------------------------------------
+micro_wake_word:
+  id: mww
+  microphone:
+    microphone: i2s_mic
+    gain_factor: 4
+  vad:
+  models:
+    - model: okay_nabu
+    - model: hey_jarvis
+    - model: hey_mycroft
+  on_wake_word_detected:
+    - if:
+        condition: voice_assistant.is_running
+        then:
+          # Saying the wake word again while it talks = interrupt
+          - voice_assistant.stop:
+        else:
+          - voice_assistant.start:
+              wake_word: !lambda return wake_word;
+
+select:
+  # Pick the active wake word from Home Assistant
+  - platform: template
+    id: wake_word_select
+    name: Wake word
+    optimistic: true
+    restore_value: true
+    options:
+      - Okay Nabu
+      - Hey Jarvis
+      - Hey Mycroft
+    initial_option: Okay Nabu
+    entity_category: config
+    on_value:
+      - lambda: |-
+          for (auto *ww : id(mww).get_wake_words()) {
+            if (ww->get_wake_word() == x) {
+              ww->enable();
+            } else {
+              ww->disable();
+            }
+          }
+
+voice_assistant:
+  id: va
+  microphone:
+    microphone: i2s_mic
+    gain_factor: 4
+  media_player: nest_media_player
+  micro_wake_word: mww
+  noise_suppression_level: 2
+  auto_gain: 31dBFS
+  volume_multiplier: 2.0
+  on_wake_word_detected:
+    - if:
+        condition:
+          switch.is_on: wake_sound_enabled
+        then:
+          - media_player.speaker.play_on_device_media_file:
+              media_file: wake_sound
+              announcement: true
+  on_listening:
+    - script.execute: listening_state
+  on_stt_vad_end:
+    - script.execute: thinking_state
+  on_tts_start:
+    - script.execute: replying_state
+  on_end:
+    - wait_until:
+        not:
+          media_player.is_announcing:
+    - script.execute: idle_state
+  on_error:
+    - media_player.speaker.play_on_device_media_file:
+        media_file: error_sound
+        announcement: true
+    - script.execute: error_state
+  on_client_connected:
+    - micro_wake_word.start:
+  on_client_disconnected:
+    - voice_assistant.stop:
+    - micro_wake_word.stop:
+  on_timer_finished:
+    - script.execute: timer_ringing
+  on_timer_started:
+    - script.execute: idle_state
+  on_timer_cancelled:
+    - script.execute: idle_state
+
+# -----------------------------------------------------------------------------
+#  Buttons: capacitive touch panel + rear mute slider
+# -----------------------------------------------------------------------------
+esp32_touch:
+  setup_mode: false
+  sleep_duration: 2ms
+  measurement_duration: 800us
+  low_voltage_reference: 0.8V
+  high_voltage_reference: 2.4V
+  filter_mode: IIR_16
+  debounce_count: 2
+  noise_threshold: 0
+  jitter_step: 0
+  smooth_mode: IIR_2
+  denoise_grade: BIT8
+  denoise_cap_level: L0
+
+binary_sensor:
+  - platform: esp32_touch
+    id: touch_volume_down
+    name: Volume down
+    pin: GPIO4
+    threshold: ${touch_threshold_vol_down}
+    on_press:
+      - media_player.volume_down: nest_media_player
+
+  - platform: esp32_touch
+    id: touch_volume_up
+    name: Volume up
+    pin: GPIO2
+    threshold: ${touch_threshold_vol_up}
+    on_press:
+      - media_player.volume_up: nest_media_player
+
+  # Tap the centre: stop a ringing timer / stop the reply / start listening
+  - platform: esp32_touch
+    id: touch_action
+    name: Action
+    pin: GPIO3
+    threshold: ${touch_threshold_action}
+    on_press:
+      - if:
+          condition:
+            script.is_running: timer_ringing
+          then:
+            - script.stop: timer_ringing
+            - media_player.stop:
+                announcement: true
+            - script.execute: idle_state
+          else:
+            - if:
+                condition: voice_assistant.is_running
+                then:
+                  - voice_assistant.stop:
+                else:
+                  - if:
+                      condition:
+                        binary_sensor.is_off: mute_switch
+                      then:
+                        - voice_assistant.start:
+
+  # Rear privacy slider. ON = microphone muted.
+  - platform: gpio
+    id: mute_switch
+    name: Microphone muted
+    pin:
+      number: GPIO38
+      mode: INPUT_PULLUP
+    on_press:
+      - voice_assistant.stop:
+      - micro_wake_word.stop:
+      - script.execute: muted_state
+    on_release:
+      - if:
+          condition: api.connected
+          then:
+            - micro_wake_word.start:
+            - script.execute: idle_state
+
+# -----------------------------------------------------------------------------
+#  LEDs (6x SK6812: 0 = left, 1-4 = top, 5 = right)
+# -----------------------------------------------------------------------------
+light:
+  - platform: esp32_rmt_led_strip
+    id: leds
+    name: LEDs
+    pin: GPIO11
+    chipset: SK6812
+    num_leds: 6
+    rgb_order: GRB
+    default_transition_length: 150ms
+    gamma_correct: 2.8
+    effects:
+      - pulse:
+          name: pulse
+          transition_length: 250ms
+          update_interval: 250ms
+      - pulse:
+          name: slow_pulse
+          transition_length: 1s
+          update_interval: 2s
+      - addressable_scan:
+          name: scan
+          move_interval: 80ms
+      - addressable_twinkle:
+          name: twinkle
+          twinkle_probability: 45%
+      - addressable_lambda:
+          name: volume
+          update_interval: 50ms
+          lambda: |-
+            float vol = id(nest_media_player).volume;
+            bool muted = id(nest_media_player).is_muted();
+            int lit = (int) roundf(vol * 4.0f);
+            it.all() = Color::BLACK;
+            for (int i = 1; i <= 4; i++) {
+              if (i <= lit) it[i] = muted ? Color(255, 0, 0) : Color(255, 255, 255);
+            }
+
+script:
+  - id: idle_state
+    mode: restart
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: mute_switch
+          then:
+            - script.execute: muted_state
+          else:
+            - light.turn_off: leds
+
+  - id: listening_state
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 0%
+          green: 40%
+          blue: 100%
+          brightness: 100%
+          effect: twinkle
+
+  - id: thinking_state
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 0%
+          green: 40%
+          blue: 100%
+          brightness: 70%
+          effect: scan
+
+  - id: replying_state
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 0%
+          green: 40%
+          blue: 100%
+          brightness: 70%
+          effect: pulse
+
+  - id: error_state
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 100%
+          green: 0%
+          blue: 0%
+          brightness: 80%
+          effect: none
+      - delay: 2s
+      - script.execute: idle_state
+
+  - id: muted_state
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 100%
+          green: 0%
+          blue: 0%
+          brightness: 25%
+          effect: none
+
+  - id: disconnected_state
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 100%
+          green: 60%
+          blue: 0%
+          brightness: 40%
+          effect: slow_pulse
+
+  - id: show_volume
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          brightness: 60%
+          effect: volume
+      - delay: 1500ms
+      - script.execute: idle_state
+
+  # Rings until the centre is tapped (or 60 s pass)
+  - id: timer_ringing
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          red: 100%
+          green: 50%
+          blue: 0%
+          brightness: 100%
+          effect: pulse
+      - repeat:
+          count: 15
+          then:
+            - media_player.speaker.play_on_device_media_file:
+                media_file: timer_sound
+                announcement: true
+            - delay: 4s
+      - script.execute: idle_state
