@@ -73,9 +73,10 @@ v6 values**. On top of that, this design adds what you need for doing many units
 - Other sizes: `openscad -D 'part="print"' -D 'pin_bore_d=1.05' -o jig.stl echo_gen2_3pin_jig.scad`
 
 ### Assemble
-1. From the cavity side, push the pins through the bores so the tips stick out **~2 mm** past
-   the insert face. Lock the **barrels** with a tiny drop of epoxy or UV resin at the cavity end.
-   Keep it away from the plungers.
+1. Insert the pins **from the contact face (the insert end), gold barrel end first**. They are 16 mm
+   long and won't fit in from the cavity side. Push them up until the silver tips stick out **~2 mm**,
+   all three at the same height. Lock the **barrels** with a tiny drop of glue at the cavity end, or rely
+   on a press fit (0.90 mm bore) plus the hot glue in step 4. Keep glue off the silver plungers.
 2. Feed the cable through the channel and cinch the zip tie through the anchor.
    Solder **green → D+**, **white → D−**, **black → GND** (labels on the roof). Cut and insulate red.
 3. Check with a meter: no shorts between pins, and each pin reaches the right wire at the USB-A plug.
