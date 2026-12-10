@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2200" width="1600" height="2200" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="fabric" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#5b5f66"/>
+      <path d="M0 10 L10 0" stroke="#6c7078" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#c9b6f0"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#8b6fd6" stroke-width="3"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#222"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c62828"/>
+    </marker>
+  </defs>
+  <style>
+    .t  { font-size: 22px; fill: #222; }
+    .s  { font-size: 18px; fill: #333; }
+    .xs { font-size: 15px; fill: #444; }
+    .h  { font-size: 34px; font-weight: bold; fill: #111; }
+    .h2 { font-size: 26px; font-weight: bold; fill: #1a3d6b; }
+    .red { fill: #c62828; }
+    .lead { stroke: #222; stroke-width: 1.6; fill: none; }
+    .jig { fill: #2f6fa8; stroke: #17436b; stroke-width: 2; }
+  </style>
+
+  <rect width="1600" height="2200" fill="#fbfaf7"/>
+  <text x="40" y="55" class="h">Echo 2nd Gen (XC56PY) — 3-pin pogo jig: how it connects</text>
+  <text x="40" y="88" class="s">Schematic drawing, not to scale. No screws, no opening the Echo: you only peel off the outer cover on the base.</text>
+
+  <!-- ============ PANEL A: SIDE CROSS-SECTION ============ -->
+  <text x="40" y="140" class="h2">A. Side view, cut through the middle (Echo standing upside down on the table)</text>
+
+  <!-- Echo body (upside down: base on top) -->
+  <rect x="120" y="420" width="650" height="380" fill="url(#fabric)"/>
+  <text x="300" y="760" class="t" fill="#fff" style="fill:#fff">Echo body (upside down) — speaker, fabric</text>
+  <text x="130" y="790" class="xs" style="fill:#ddd">… continues to the left (centre of the Echo)</text>
+  <!-- base plate -->
+  <rect x="120" y="420" width="420" height="50" fill="#2b2b2b"/>
+  <rect x="646" y="420" width="124" height="50" fill="#2b2b2b"/>
+  <!-- recess interior -->
+  <rect x="540" y="420" width="106" height="62" fill="#e9e4d8"/>
+  <rect x="470" y="470" width="250" height="12" fill="#e9e4d8"/>
+  <!-- PCB -->
+  <rect x="300" y="482" width="440" height="16" fill="#2e7d32"/>
+  <text x="310" y="530" class="s" style="fill:#fff">AMP board (inside the Echo — you never touch it)</text>
+  <!-- pads -->
+  <rect x="547" y="477" width="20" height="5" fill="#d4a017"/>
+  <rect x="583" y="477" width="20" height="5" fill="#d4a017"/>
+  <rect x="619" y="477" width="20" height="5" fill="#d4a017"/>
+
+  <!-- peeled cover -->
+  <rect x="150" y="372" width="170" height="16" rx="4" fill="#1d1d1d"/>
+  <text x="150" y="362" class="s">outer cover of the base:</text>
+  <text x="150" y="410" class="s">peel off → exposes 6 gold contacts</text>
+
+  <!-- JIG -->
+  <!-- tower -->
+  <path class="jig" d="M449 233 H737 V396 H659 V299 H527 V396 H449 Z"/>
+  <!-- lid -->
+  <rect class="jig" x="533" y="396" width="120" height="24"/>
+  <!-- insert -->
+  <rect class="jig" x="540" y="420" width="106" height="45" rx="6"/>
+  <!-- cavity fill hint (hot glue) -->
+  <rect x="527" y="299" width="132" height="97" fill="#fff6cf" stroke="#17436b" stroke-width="1"/>
+  <!-- strap tunnel with strap cross-section -->
+  <rect x="465" y="257" width="252" height="42" fill="url(#hatch)" stroke="#5a3fb0" stroke-width="2"/>
+  <!-- hook rib + lip -->
+  <rect class="jig" x="737" y="233" width="45" height="185"/>
+  <rect class="jig" x="782" y="233" width="36" height="331"/>
+
+  <!-- pins: barrels (gold), plungers (silver) -->
+  <g>
+    <rect x="553" y="328" width="8" height="132" fill="#d4a017" stroke="#8a6500"/>
+    <rect x="589" y="328" width="8" height="132" fill="#d4a017" stroke="#8a6500"/>
+    <rect x="625" y="328" width="8" height="132" fill="#d4a017" stroke="#8a6500"/>
+    <rect x="554" y="460" width="6" height="16" fill="#c0c4c8" stroke="#777"/>
+    <rect x="590" y="460" width="6" height="16" fill="#c0c4c8" stroke="#777"/>
+    <rect x="626" y="460" width="6" height="16" fill="#c0c4c8" stroke="#777"/>
+    <circle cx="557" cy="476" r="3.5" fill="#c0c4c8" stroke="#777"/>
+    <circle cx="593" cy="476" r="3.5" fill="#c0c4c8" stroke="#777"/>
+    <circle cx="629" cy="476" r="3.5" fill="#c0c4c8" stroke="#777"/>
+  </g>
+  <!-- wires inside cavity -->
+  <path d="M557 328 C557 312 545 330 520 352" stroke="#1b8a3a" stroke-width="5" fill="none"/>
+  <path d="M593 328 C593 305 560 340 520 357" stroke="#9e9e9e" stroke-width="5" fill="none"/>
+  <path d="M629 328 C629 300 575 345 520 362" stroke="#111" stroke-width="5" fill="none"/>
+  <!-- cable leaving -->
+  <path d="M520 357 H449" stroke="#111" stroke-width="16" fill="none"/>
+  <path d="M449 357 C380 357 360 300 300 290 C240 280 160 290 60 290" stroke="#111" stroke-width="16" fill="none"/>
+  <rect x="425" y="346" width="10" height="24" fill="#eee" stroke="#555"/>
+  <text x="40" y="270" class="t">USB cable → to your PC</text>
+  <text x="190" y="337" class="xs">zip tie (strain relief)</text>
+  <line class="lead" x1="345" y1="333" x2="425" y2="352"/>
+
+  <!-- labels side view -->
+  <line class="lead" x1="900" y1="250" x2="717" y2="275"/>
+  <text x="905" y="245" class="s">velcro strap (runs across, into the page)</text>
+  <text x="905" y="268" class="s">wraps around the whole Echo → holds the jig down</text>
+
+  <line class="lead" x1="900" y1="320" x2="650" y2="330"/>
+  <text x="905" y="315" class="s">solder cavity: wires soldered to the gold pin ends,</text>
+  <text x="905" y="338" class="s">then filled with hot glue</text>
+
+  <line class="lead" x1="900" y1="405" x2="653" y2="408"/>
+  <text x="905" y="400" class="s">lid rests on the base surface</text>
+
+  <line class="lead" x1="900" y1="450" x2="646" y2="445"/>
+  <text x="905" y="445" class="s">insert plugs into the contact opening</text>
+  <text x="905" y="468" class="s">(tight fit, ridges hold it)</text>
+
+  <line class="lead" x1="900" y1="510" x2="636" y2="478"/>
+  <text x="905" y="505" class="s"><tspan font-weight="bold">spring tips press on the gold pads</tspan></text>
+  <text x="905" y="528" class="s">= the electrical contact. Nothing soldered to the Echo.</text>
+
+  <line class="lead" x1="900" y1="585" x2="818" y2="540"/>
+  <text x="905" y="580" class="s">key hook: lip drops over the rim of the base.</text>
+  <text x="905" y="603" class="s">Only fits one way round → can't hit the wrong pads.</text>
+
+  <text x="545" y="215" class="xs">D+</text>
+  <text x="582" y="215" class="xs">D−</text>
+  <text x="614" y="215" class="xs">GND</text>
+  <line x1="557" y1="220" x2="557" y2="232" stroke="#222"/>
+  <line x1="593" y1="220" x2="593" y2="232" stroke="#222"/>
+  <line x1="629" y1="220" x2="629" y2="232" stroke="#222"/>
+
+  <text x="560" y="830" class="s">pads TP15 (D+) · TP14 (D−) · TP13 (GND) — the 2nd row (TP17/19/22) is behind, not touched</text>
+
+  <!-- ============ PANEL B: TOP VIEW ============ -->
+  <line x1="40" y1="870" x2="1560" y2="870" stroke="#ccc"/>
+  <text x="40" y="915" class="h2">B. Looking down on the base (Echo upside down)</text>
+
+  <circle cx="380" cy="1180" r="250" fill="#2b2b2b"/>
+  <circle cx="380" cy="1180" r="250" fill="none" stroke="url(#fabric)" stroke-width="14"/>
+  <text x="300" y="1110" class="s" style="fill:#ddd">base of the Echo</text>
+  <!-- opening, 14.7 mm from rim toward 330deg -->
+  <g transform="translate(507,1253)">
+    <rect x="-35" y="-24" width="70" height="48" rx="6" fill="#e9e4d8"/>
+    <circle cx="-12" cy="-12" r="4" fill="#d4a017"/><circle cx="0" cy="-12" r="4" fill="#d4a017"/><circle cx="12" cy="-12" r="4" fill="#d4a017"/>
+    <circle cx="-12" cy="12" r="4" fill="#d4a017"/><circle cx="0" cy="12" r="4" fill="#d4a017"/><circle cx="12" cy="12" r="4" fill="#d4a017"/>
+    <!-- jig footprint dashed + hook -->
+    <rect x="-96" y="-72" width="192" height="120" fill="none" stroke="#4aa3ff" stroke-width="3" stroke-dasharray="10 6"/>
+    <path d="M0 0 L120 69" stroke="#4aa3ff" stroke-width="10" stroke-dasharray="10 6"/>
+  </g>
+  <rect x="445" y="1205" width="125" height="95" fill="none" stroke="#fff" stroke-width="2"/>
+  <line x1="570" y1="1205" x2="860" y2="985" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="570" y1="1300" x2="860" y2="1345" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="150" y="1470" class="s">blue dashed = where the jig sits; the hook arm points to the</text>
+  <text x="150" y="1493" class="s">nearest edge of the base (lower right in this view)</text>
+
+  <!-- zoom -->
+  <rect x="860" y="960" width="690" height="420" rx="14" fill="#2b2b2b"/>
+  <rect x="1030" y="1035" width="300" height="230" rx="20" fill="#e9e4d8"/>
+  <!-- inner row -->
+  <g>
+    <circle cx="1090" cy="1105" r="22" fill="#d4a017"/>
+    <circle cx="1180" cy="1105" r="22" fill="#d4a017"/>
+    <circle cx="1270" cy="1105" r="22" fill="#d4a017"/>
+    <path d="M1075 1090 l30 30 M1105 1090 l-30 30 M1165 1090 l30 30 M1195 1090 l-30 30 M1255 1090 l30 30 M1285 1090 l-30 30" stroke="#c62828" stroke-width="5"/>
+  </g>
+  <!-- outer row (USB) -->
+  <g>
+    <circle cx="1090" cy="1195" r="22" fill="#d4a017" stroke="#1b8a3a" stroke-width="6"/>
+    <circle cx="1180" cy="1195" r="22" fill="#d4a017" stroke="#9e9e9e" stroke-width="6"/>
+    <circle cx="1270" cy="1195" r="22" fill="#d4a017" stroke="#111" stroke-width="6"/>
+  </g>
+  <text x="1065" y="1060" class="xs" style="fill:#c62828">TP17 · TP19 · TP22 (order unknown)</text>
+  <text x="1350" y="1100" class="s" style="fill:#ff8a80">inner row:</text>
+  <text x="1350" y="1122" class="s" style="fill:#ff8a80">DO NOT USE</text>
+  <text x="1350" y="1144" class="s" style="fill:#ff8a80">(one carries 15 V)</text>
+  <text x="1060" y="1248" class="s" style="fill:#111" font-weight="bold">D+</text>
+  <text x="1160" y="1248" class="s" style="fill:#111" font-weight="bold">D−</text>
+  <text x="1245" y="1248" class="s" style="fill:#111" font-weight="bold">GND</text>
+  <text x="1050" y="1290" class="xs" style="fill:#ddd">TP15</text>
+  <text x="1160" y="1290" class="xs" style="fill:#ddd">TP14</text>
+  <text x="1250" y="1290" class="xs" style="fill:#ddd">TP13</text>
+  <text x="1350" y="1190" class="s" style="fill:#a5d6a7">outer row = USB</text>
+  <text x="1350" y="1212" class="s" style="fill:#a5d6a7">(the 3 pins of the jig)</text>
+  <path d="M1180 1010 V985" stroke="#fff" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="1195" y="995" class="xs" style="fill:#fff">toward centre of the Echo</text>
+  <path d="M1300 1300 L1400 1360" stroke="#4aa3ff" stroke-width="5"/>
+  <text x="1410" y="1360" class="xs" style="fill:#4aa3ff">hook → nearest rim</text>
+  <text x="900" y="1365" class="xs" style="fill:#ddd">contacts are 3.0 mm apart, about 5 mm deep in the opening</text>
+
+  <!-- ============ PANEL C: POGO PIN ============ -->
+  <line x1="40" y1="1530" x2="1560" y2="1530" stroke="#ccc"/>
+  <text x="40" y="1575" class="h2">C. What a pogo pin is</text>
+  <text x="40" y="1605" class="s">A tiny spring-loaded plunger. Pressing it on a pad makes a solid contact — no solder on the Echo.</text>
+
+  <!-- free pin -->
+  <text x="40" y="1650" class="t">not pressed</text>
+  <rect x="200" y="1660" width="300" height="20" fill="#d4a017" stroke="#8a6500"/>
+  <path d="M215 1670 l12 -7 l12 14 l12 -14 l12 14 l12 -14 l12 14 l12 -14 l12 14 l12 -14 l12 14 l12 -7" stroke="#6d4c00" stroke-width="2" fill="none" transform="translate(150,0)"/>
+  <rect x="500" y="1663" width="110" height="14" fill="#c0c4c8" stroke="#777"/>
+  <circle cx="612" cy="1670" r="8" fill="#c0c4c8" stroke="#777"/>
+  <rect x="680" y="1652" width="10" height="36" fill="#d4a017"/>
+  <text x="640" y="1710" class="xs">gold pad</text>
+  <!-- pressed pin -->
+  <text x="40" y="1760" class="t">pressed</text>
+  <rect x="280" y="1770" width="300" height="20" fill="#d4a017" stroke="#8a6500"/>
+  <path d="M500 1780 l6 -7 l6 14 l6 -14 l6 14 l6 -14 l6 14 l6 -14 l6 14 l6 -14 l6 14 l6 -7" stroke="#6d4c00" stroke-width="2" fill="none"/>
+  <rect x="580" y="1773" width="92" height="14" fill="#c0c4c8" stroke="#777"/>
+  <circle cx="674" cy="1780" r="8" fill="#c0c4c8" stroke="#777"/>
+  <rect x="680" y="1762" width="10" height="36" fill="#d4a017"/>
+  <path d="M250 1780 H276" stroke="#111" stroke-width="5"/>
+  <text x="40" y="1830" class="xs">wire soldered to the gold end</text>
+  <line class="lead" x1="150" y1="1815" x2="262" y2="1784"/>
+  <text x="285" y="1815" class="xs">gold barrel: fixed in the jig</text>
+  <text x="495" y="1815" class="xs">spring compresses</text>
+  <text x="560" y="1840" class="xs">silver tip moves in ~1–2 mm</text>
+
+  <!-- ============ PANEL D: WIRING ============ -->
+  <text x="820" y="1575" class="h2">D. Wiring</text>
+  <!-- USB plug -->
+  <rect x="820" y="1630" width="120" height="70" rx="6" fill="#bdbdbd" stroke="#555"/>
+  <rect x="940" y="1645" width="60" height="40" fill="#111"/>
+  <text x="830" y="1725" class="xs">USB-A plug (to PC)</text>
+  <!-- wires -->
+  <path d="M1000 1655 C1080 1655 1080 1630 1150 1630" stroke="#c62828" stroke-width="6" fill="none"/>
+  <path d="M1000 1662 C1080 1662 1080 1690 1150 1690" stroke="#9e9e9e" stroke-width="6" fill="none"/>
+  <path d="M1000 1670 C1080 1670 1080 1750 1150 1750" stroke="#1b8a3a" stroke-width="6" fill="none"/>
+  <path d="M1000 1678 C1080 1678 1080 1810 1150 1810" stroke="#111" stroke-width="6" fill="none"/>
+  <text x="1160" y="1622" class="s"><tspan class="red" font-weight="bold">✕ red 5 V</tspan> — cut short + tape, NOT connected</text>
+  <text x="1160" y="1645" class="xs">(the Echo uses its own power adapter)</text>
+  <text x="1160" y="1697" class="s"><tspan font-weight="bold">white D−</tspan> → middle pin (TP14)</text>
+  <text x="1160" y="1757" class="s"><tspan font-weight="bold" fill="#1b8a3a">green D+</tspan> → pin furthest from the hook (TP15)</text>
+  <text x="1160" y="1817" class="s"><tspan font-weight="bold">black GND</tspan> → pin at the hook end (TP13)</text>
+  <text x="820" y="1870" class="xs">Colours are usual, not guaranteed: confirm each wire with a multimeter.</text>
+  <text x="820" y="1890" class="xs">First time on an Echo: USB GND must beep to the outer ring of the Echo's audio jack.</text>
+
+  <!-- ============ PANEL E: SETUP ============ -->
+  <line x1="40" y1="1920" x2="1560" y2="1920" stroke="#ccc"/>
+  <text x="40" y="1965" class="h2">E. Flashing setup — no screws</text>
+  <!-- PC -->
+  <rect x="60" y="2010" width="170" height="110" rx="8" fill="#37474f"/>
+  <rect x="75" y="2022" width="140" height="80" fill="#90caf9"/>
+  <text x="85" y="2145" class="s">Linux PC</text>
+  <!-- cable -->
+  <path d="M230 2070 C330 2070 330 2040 430 2040" stroke="#111" stroke-width="8" fill="none"/>
+  <text x="260" y="2100" class="xs">USB (data only)</text>
+  <!-- echo upside down -->
+  <rect x="430" y="2020" width="180" height="140" rx="10" fill="url(#fabric)"/>
+  <rect x="430" y="2010" width="180" height="16" fill="#2b2b2b"/>
+  <rect x="470" y="1996" width="40" height="16" class="jig"/>
+  <rect x="482" y="1990" width="16" height="190" fill="url(#hatch)" opacity="0.8"/>
+  <text x="440" y="2195" class="xs">Echo upside down, jig strapped on</text>
+  <!-- power -->
+  <rect x="690" y="2060" width="70" height="50" rx="6" fill="#222"/>
+  <path d="M690 2085 H610" stroke="#222" stroke-width="6"/>
+  <text x="650" y="2140" class="xs">Echo's power adapter</text>
+
+  <text x="820" y="2000" class="s">1. Echo unplugged. Peel off the base cover.</text>
+  <text x="820" y="2028" class="s">2. Push the jig into the contact opening, hook over the rim.</text>
+  <text x="820" y="2056" class="s">3. Strap it down. Plug the USB cable into the PC.</text>
+  <text x="820" y="2084" class="s">4. Hold the Action (dot) button, plug in Echo power.</text>
+  <text x="820" y="2112" class="s">5. <tspan font-family="monospace">fastboot getvar product</tspan> → RADAR, run the installer.</text>
+  <text x="820" y="2140" class="s">6. Unstrap, move the jig to the next Echo.</text>
+</svg>
